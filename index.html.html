@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Velvet &amp; Miles — Romantic &amp; Flirty Long-Distance Couples App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS for Zero-Setup WebRTC Real-Time Sync -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --velvet-bg: #0b060a;
+      --velvet-card: rgba(30, 14, 24, 0.72);
+      --rose-gold: #f0b2a6;
+      --crimson: #e11d48;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--velvet-bg);
+      color: #fdf2f5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.25), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(244, 114, 182, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(159, 18, 57, 0.30), transparent 55%);
+      background-attachment: fixed;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Glassmorphic Velvet Card */
+    .velvet-glass {
+      background: var(--velvet-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(240, 178, 166, 0.2);
+      box-shadow:
+        0 20px 50px -15px rgba(0, 0, 0, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .velvet-input {
+      background: rgba(14, 7, 12, 0.78);
+      border: 1px solid rgba(240, 178, 166, 0.24);
+      color: #fff5f7;
+      transition: all 0.22s ease;
+    }
+
+    .velvet-input:focus {
+      outline: none;
+      border-color: #fb7185;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22);
+    }
+
+    /* Primary Romantic Gradient Button */
+    .btn-velvet {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 55%, #f43f5e 100%);
+      box-shadow: 0 10px 26px -6px rgba(225, 29, 72, 0.58);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-velvet:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 14px 30px -6px rgba(244, 63, 94, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .btn-velvet:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-rosegold {
+      background: linear-gradient(135deg, rgba(240, 178, 166, 0.22), rgba(225, 29, 72, 0.26));
+      border: 1px solid rgba(240, 178, 166, 0.38);
+      transition: all 0.2s ease;
+    }
+
+    .btn-rosegold:hover {
+      background: linear-gradient(135deg, rgba(240, 178, 166, 0.34), rgba(225, 29, 72, 0.4));
+      border-color: rgba(240, 178, 166, 0.65);
+    }
+
+    /* Subtle Ambient Floating Bokeh Hearts */
+    @keyframes bokehFloat {
+      0% { transform: translateY(105vh) scale(0.8) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.22; }
+      85% { opacity: 0.18; }
+      100% { transform: translateY(-15vh) scale(1.2) rotate(25deg); opacity: 0; }
+    }
+
+    .bokeh-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      animation: bokehFloat linear infinite;
+      filter: blur(0.6px);
+    }
+
+    /* 3D Card Flip / Reveal Animation */
+    @keyframes cardFlipIn {
+      0% {
+        opacity: 0;
+        transform: perspective(1000px) rotateY(-14deg) rotateX(6deg) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1);
+      }
+    }
+
+    .animate-card-flip {
+      animation: cardFlipIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Heartbeat Nudge Screen Pulse */
+    @keyframes heartbeatScreen {
+      0% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
+      20% { box-shadow: inset 0 0 90px 24px rgba(244, 63, 94, 0.48); }
+      40% { box-shadow: inset 0 0 20px 4px rgba(244, 63, 94, 0.15); }
+      60% { box-shadow: inset 0 0 110px 30px rgba(251, 113, 133, 0.52); }
+      100% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .heartbeat-overlay-active {
+      animation: heartbeatScreen 1.3s ease-out;
+    }
+
+    /* Teasing Shimmer for Blurred Answer */
+    @keyframes shimmerGlow {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .tease-shimmer {
+      background: linear-gradient(90deg, rgba(244,63,94,0.08) 25%, rgba(240,178,166,0.22) 50%, rgba(244,63,94,0.08) 75%);
+      background-size: 200% 100%;
+      animation: shimmerGlow 2.6s infinite linear;
+    }
+
+    /* Floating Emoji Burst */
+    @keyframes floatBurst {
+      0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(-12deg); }
+      15% { opacity: 1; transform: translateY(-28px) scale(1.25) rotate(8deg); }
+      85% { opacity: 0.92; }
+      100% { opacity: 0; transform: translateY(-82vh) scale(1.45) rotate(-14deg); }
+    }
+
+    .floating-emoji {
+      position: fixed;
+      bottom: 18px;
+      pointer-events: none;
+      z-index: 70;
+      animation: floatBurst 2.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      filter: drop-shadow(0 8px 18px rgba(225, 29, 72, 0.45));
+    }
+
+    /* Blurred Tease Snap */
+    .snap-blurred {
+      filter: blur(24px) saturate(1.25);
+      transform: scale(1.08);
+      transition: filter 0.25s ease, transform 0.25s ease;
+    }
+
+    .snap-unblurred {
+      filter: blur(0px) saturate(1);
+      transform: scale(1);
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+
+    /* Blurred Answer Text */
+    .blurred-text {
+      filter: blur(9px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(14, 7, 12, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(240, 178, 166, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(244, 63, 94, 0.6); }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-500/35 selection:text-rose-100">
+  <!-- Background Bokeh Hearts Layer -->
+  <div id="bokeh-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Heartbeat Pulse Fullscreen Overlay -->
+  <div id="heartbeat-overlay" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- Floating Emoji Burst Layer -->
+  <div id="reactions-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-50"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-2xl velvet-glass border border-rose-300/35 text-sm font-medium text-rose-50 shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-14px] max-w-[92vw] text-center">
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <div class="relative z-10 max-w-4xl mx-auto px-4 py-5 sm:py-8 min-h-screen flex flex-col">
+    <!-- Brand Header -->
+    <header class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-pink-600 to-amber-200/90 flex items-center justify-center shadow-lg shadow-rose-900/60">
+          <span class="text-xl">💋</span>
+        </div>
+        <div>
+          <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-rose-100 via-pink-200 to-amber-200 bg-clip-text text-transparent">
+            Velvet &amp; Miles
+          </h1>
+          <p class="text-[11px] sm:text-xs text-rose-200/65">10,000 Romantic &amp; Spicy Truths, Dares &amp; Tease Snaps</p>
+        </div>
+      </div>
+
+      <button id="btn-leave-room" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-200/85 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition">
+        Leave Room
+      </button>
+    </header>
+
+    <!-- ==================== LOBBY SCREEN ==================== -->
+    <main id="lobby-screen" class="flex-1 flex flex-col justify-center">
+      <div class="velvet-glass rounded-3xl p-6 sm:p-9 max-w-xl mx-auto w-full">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-200 border border-rose-400/30 mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+            Zero-Setup Direct Peer-to-Peer Sync
+          </span>
+          <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold text-white mb-2">
+            Flirt Across the Miles
+          </h2>
+          <p class="text-xs sm:text-sm text-rose-100/70 leading-relaxed">
+            Create a private love room, share your link or 6-letter code, and unlock 10,000 romantic &amp; spicy prompts, camera tease snaps, and live heartbeats.
+          </p>
+        </div>
+
+        <!-- Nickname & Avatar Picker -->
+        <div class="space-y-4 mb-6">
+          <div>
+            <label for="input-nickname" class="block text-xs font-semibold uppercase tracking-wider text-rose-200/75 mb-2">
+              Your Nickname
+            </label>
+            <input
+              id="input-nickname"
+              type="text"
+              maxlength="20"
+              placeholder="e.g., Maya, Alex, Baby..."
+              class="velvet-input w-full px-4 py-3.5 rounded-2xl text-sm sm:text-base"
+            />
+          </div>
+
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-rose-200/75 mb-2">
+              Pick Your Vibe Avatar
+            </span>
+            <div id="avatar-picker" class="grid grid-cols-6 gap-2">
+              <button type="button" data-avatar="🌹" class="avatar-opt py-2.5 rounded-xl text-xl bg-rose-500/30 border border-rose-300/70 transition transform hover:scale-105">🌹</button>
+              <button type="button" data-avatar="🦋" class="avatar-opt py-2.5 rounded-xl text-xl bg-white/5 border border-white/10 transition transform hover:scale-105">🦋</button>
+              <button type="button" data-avatar="🔥" class="avatar-opt py-2.5 rounded-xl text-xl bg-white/5 border border-white/10 transition transform hover:scale-105">🔥</button>
+              <button type="button" data-avatar="🐻" class="avatar-opt py-2.5 rounded-xl text-xl bg-white/5 border border-white/10 transition transform hover:scale-105">🐻</button>
+              <button type="button" data-avatar="💋" class="avatar-opt py-2.5 rounded-xl text-xl bg-white/5 border border-white/10 transition transform hover:scale-105">💋</button>
+              <button type="button" data-avatar="🌙" class="avatar-opt py-2.5 rounded-xl text-xl bg-white/5 border border-white/10 transition transform hover:scale-105">🌙</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create / Join / Solo Actions -->
+        <div class="space-y-3.5">
+          <button id="btn-create-room" class="btn-velvet w-full py-3.5 px-5 rounded-2xl font-semibold text-white text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>💘</span>
+            <span>Create Love Room</span>
+          </button>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-rose-200/15"></div>
+            <span class="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-rose-200/45">or join partner</span>
+            <div class="flex-grow border-t border-rose-200/15"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="input-room-code"
+              type="text"
+              maxlength="6"
+              placeholder="6-CHAR CODE"
+              class="velvet-input flex-1 px-4 py-3.5 rounded-2xl text-center font-mono tracking-[0.25em] uppercase text-sm sm:text-base"
+            />
+            <button id="btn-join-room" class="btn-rosegold px-6 py-3.5 rounded-2xl font-semibold text-rose-50 text-sm sm:text-base">
+              Join Partner's Room
+            </button>
+          </div>
+
+          <button id="btn-solo-mode" class="w-full py-3 px-4 rounded-2xl text-xs sm:text-sm font-medium text-rose-200/80 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition flex items-center justify-center gap-2">
+            <span>✨</span>
+            <span>Play Solo / Preview Mode (Test Everything Now)</span>
+          </button>
+        </div>
+
+        <p id="lobby-error" class="hidden mt-4 text-center text-xs text-rose-300 bg-rose-950/70 border border-rose-500/35 rounded-xl py-2.5 px-3"></p>
+
+        <!-- 4 Levels Overview -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-7 pt-5 border-t border-rose-200/10 text-center">
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="text-lg">💕</div>
+            <div class="text-xs font-semibold text-rose-100">Level 1</div>
+            <div class="text-[10px] text-rose-200/60">Sweet &amp; Romantic</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="text-lg">🌙</div>
+            <div class="text-xs font-semibold text-rose-100">Level 2</div>
+            <div class="text-[10px] text-rose-200/60">Deep &amp; Soulful</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="text-lg">💋</div>
+            <div class="text-xs font-semibold text-rose-100">Level 3</div>
+            <div class="text-[10px] text-rose-200/60">Flirty &amp; Teasing</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="text-lg">🔥</div>
+            <div class="text-xs font-semibold text-rose-100">Level 4</div>
+            <div class="text-[10px] text-rose-200/60">Spicy &amp; Bold</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== ROOM SCREEN ==================== -->
+    <main id="room-screen" class="hidden flex-1 flex flex-col gap-4 sm:gap-5">
+      <!-- Top Presence, Invite & Connection Bar -->
+      <section class="velvet-glass rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Room Code & Copy Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="px-3 py-1.5 rounded-xl bg-black/35 border border-rose-200/15 flex items-center gap-2">
+              <span class="text-[10px] uppercase tracking-wider text-rose-200/55">Room</span>
+              <span id="display-room-code" class="font-mono text-base sm:text-lg font-bold tracking-[0.2em] text-amber-200">------</span>
+            </div>
+            <button id="btn-copy-code" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/25 transition">
+              📋 Copy Code
+            </button>
+            <button id="btn-copy-link" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-pink-500/20 hover:bg-pink-500/35 text-pink-100 border border-pink-300/25 transition">
+              🔗 Copy Invite Link
+            </button>
+          </div>
+
+          <!-- Connection Status Badge + Reconnect -->
+          <div class="flex items-center gap-2">
+            <div id="conn-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-rose-200/15 text-xs">
+              <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="conn-text" class="font-medium text-rose-100">Waiting for Partner...</span>
+            </div>
+            <button id="btn-reconnect" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-100 border border-amber-300/35 transition">
+              🔄 Reconnect
+            </button>
+          </div>
+        </div>
+
+        <!-- Partner Pills + Tease Snap + Heartbeat Nudge -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-rose-200/10">
+          <div class="flex items-center gap-2 text-xs">
+            <span id="me-pill" class="px-3 py-1.5 rounded-full bg-white/10 border border-rose-200/20 font-medium text-white">🌹 You</span>
+            <span class="text-rose-300/60">💞</span>
+            <span id="partner-pill" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 font-medium text-rose-200/70">Waiting...</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-open-tease" class="btn-velvet px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center gap-1.5">
+              <span>📸</span>
+              <span>Tease Snap</span>
+            </button>
+            <button id="btn-heartbeat" class="btn-rosegold px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-50 flex items-center gap-1.5">
+              <span>💓</span>
+              <span>Heartbeat</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Always-Accessible Floating Emoji Burst Bar -->
+      <section class="velvet-glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 overflow-x-auto">
+        <span class="text-[11px] font-semibold text-rose-200/60 whitespace-nowrap pl-1 hidden sm:inline">Emoji Burst:</span>
+        <div class="flex items-center justify-between sm:justify-start gap-1.5 w-full sm:w-auto">
+          <button data-burst="❤️" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">❤️</button>
+          <button data-burst="💋" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">💋</button>
+          <button data-burst="🔥" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">🔥</button>
+          <button data-burst="😍" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">😍</button>
+          <button data-burst="😈" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">😈</button>
+          <button data-burst="🥺" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">🥺</button>
+          <button data-burst="🌹" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">🌹</button>
+          <button data-burst="✨" class="burst-btn flex-1 sm:flex-none w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/25 border border-white/10 flex items-center justify-center text-lg transition transform active:scale-90">✨</button>
+        </div>
+      </section>
+
+      <!-- Incoming / Active Tease Snap Feed (Shown when a Snap arrives) -->
+      <section id="snap-stage" class="hidden velvet-glass rounded-3xl p-4 sm:p-5 border border-rose-400/35">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📸</span>
+            <h3 id="snap-stage-title" class="text-sm font-semibold text-rose-100">Latest Tease Snap</h3>
+          </div>
+          <button id="btn-dismiss-snap" class="text-xs text-rose-200/60 hover:text-white px-2.5 py-1 rounded-lg bg-white/5">Hide</button>
+        </div>
+        <div id="snap-stage-body" class="flex flex-col items-center"></div>
+      </section>
+
+      <!-- Level & Type Filter Controls -->
+      <section class="velvet-glass rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" id="level-selector">
+          <button data-level="1" class="level-btn px-3 py-2 rounded-xl text-xs font-semibold border transition">💕 L1 Sweet</button>
+          <button data-level="2" class="level-btn px-3 py-2 rounded-xl text-xs font-semibold border transition">🌙 L2 Soulful</button>
+          <button data-level="3" class="level-btn px-3 py-2 rounded-xl text-xs font-semibold border transition">💋 L3 Flirty</button>
+          <button data-level="4" class="level-btn px-3 py-2 rounded-xl text-xs font-semibold border transition">🔥 L4 Spicy</button>
+        </div>
+
+        <div class="flex items-center bg-black/40 p-1 rounded-xl border border-white/10 self-start sm:self-auto" id="type-selector">
+          <button data-type="all" class="type-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">All</button>
+          <button data-type="truth" class="type-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Truth</button>
+          <button data-type="dare" class="type-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Dare</button>
+        </div>
+      </section>
+
+      <!-- Active 10,000-Question Card -->
+      <section id="question-card" class="velvet-glass rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-pink-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Card Header -->
+        <div class="relative flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div class="flex items-center gap-2">
+            <span id="q-type-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/25 text-rose-200 border border-rose-400/35">TRUTH</span>
+            <span id="q-level-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-amber-100 border border-white/10">💕 Level 1 • Sweet &amp; Romantic</span>
+          </div>
+          <div class="text-xs font-mono text-rose-100 bg-black/35 px-3 py-1 rounded-full border border-white/10">
+            <span id="q-number-display">#1</span> <span class="text-rose-200/45">/ 10,000</span>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="relative min-h-[115px] sm:min-h-[135px] flex items-center justify-center text-center my-3">
+          <h2 id="q-text" class="font-serif-display text-2xl sm:text-3xl leading-snug text-white font-medium">
+            Loading your first prompt...
+          </h2>
+        </div>
+
+        <!-- Synced Dare Countdown Timer (Visible on Dare cards) -->
+        <div id="dare-timer-box" class="hidden relative mt-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-300/25 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">⏱️</span>
+            <div>
+              <div class="text-xs font-semibold text-amber-200">Synced Dare Timer</div>
+              <div id="dare-timer-display" class="font-mono text-xl font-bold text-white">00:00</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-sec="30" class="timer-start-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-300/35 transition">30s</button>
+            <button data-sec="60" class="timer-start-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-300/35 transition">60s</button>
+            <button data-sec="120" class="timer-start-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-300/35 transition">2m</button>
+            <button id="btn-timer-stop" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-rose-100 transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Card Navigation Footer -->
+        <div class="relative mt-7 pt-5 border-t border-rose-200/15 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <!-- Prev / Jump / Next -->
+          <div class="flex items-center gap-2">
+            <button id="btn-prev-q" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-rose-100 border border-white/10 transition" title="Previous Question">← Prev</button>
+            <input id="input-jump-id" type="number" min="1" max="10000" placeholder="#1–10000" class="velvet-input w-24 px-2.5 py-2.5 rounded-xl text-xs font-mono text-center" />
+            <button id="btn-jump-id" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-rose-100 border border-white/10 transition">Go</button>
+            <button id="btn-next-seq" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-rose-100 border border-white/10 transition" title="Next Question">Next →</button>
+          </div>
+
+          <!-- Draw Random Card -->
+          <button id="btn-draw-random" class="btn-velvet px-6 py-3 rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2">
+            <span>🎲</span>
+            <span>Draw Random Card</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Synchronized Answers & Reveal Section -->
+      <section class="velvet-glass rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-rose-200/10">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-200/70">Reveal Mode:</span>
+            <button id="btn-toggle-reveal" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 transition flex items-center gap-1.5">
+              <span id="reveal-mode-icon">🙈</span>
+              <span id="reveal-mode-label">Simultaneous Reveal</span>
+            </button>
+          </div>
+
+          <div id="partner-live-status" class="text-xs text-rose-200/70 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-300/40"></span>
+            <span>Waiting for partner's response...</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Your Answer Box -->
+          <div class="rounded-2xl bg-black/35 border border-rose-200/15 p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-200">Your Answer</span>
+              <span id="my-answer-status" class="text-[11px] text-rose-200/60">Not submitted yet</span>
+            </div>
+
+            <!-- Quick Emoji Insert Bar -->
+            <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+              <button type="button" data-insert="❤️" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">❤️</button>
+              <button type="button" data-insert="💋" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">💋</button>
+              <button type="button" data-insert="🔥" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">🔥</button>
+              <button type="button" data-insert="😘" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">😘</button>
+              <button type="button" data-insert="😈" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">😈</button>
+              <button type="button" data-insert="🥺" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">🥺</button>
+              <button type="button" data-insert="🤭" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">🤭</button>
+              <button type="button" data-insert="🌹" class="quick-emoji px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-sm">🌹</button>
+            </div>
+
+            <textarea
+              id="input-my-answer"
+              rows="3"
+              placeholder="Type your romantic confession, flirty reply, or dare note..."
+              class="velvet-input w-full p-3 rounded-xl text-sm resize-none"
+            ></textarea>
+            <button id="btn-submit-answer" class="btn-rosegold w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white">
+              Submit Answer
+            </button>
+          </div>
+
+          <!-- Partner's Answer Box -->
+          <div id="partner-answer-card" class="rounded-2xl bg-black/35 border border-rose-200/15 p-4 flex flex-col justify-between relative overflow-hidden min-h-[188px]">
+            <div class="flex items-center justify-between mb-2">
+              <span id="partner-answer-title" class="text-xs font-semibold text-rose-200">Partner's Answer</span>
+              <span id="partner-answer-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-rose-200/60">Waiting</span>
+            </div>
+
+            <div class="relative flex-1 flex items-center justify-center my-2">
+              <p id="partner-answer-text" class="text-sm text-rose-200/50 italic text-center whitespace-pre-wrap">
+                Your partner hasn't answered this prompt yet.
+              </p>
+
+              <!-- Simultaneous Lock Shimmer Overlay -->
+              <div id="partner-lock-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center rounded-xl p-3 tease-shimmer border border-rose-300/25 backdrop-blur-sm">
+                <div class="text-2xl mb-1">🙈</div>
+                <p class="text-xs font-semibold text-rose-50">Partner has answered!</p>
+                <p class="text-[11px] text-rose-200/80 mt-0.5">Submit yours to unlock both answers together ✨</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible "Our Night's Memories 💌" Panel -->
+      <section class="velvet-glass rounded-3xl overflow-hidden mb-6">
+        <button id="btn-toggle-history" class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">💌</span>
+            <div>
+              <h3 class="text-sm font-semibold text-rose-50">Our Night's Memories</h3>
+              <p class="text-xs text-rose-200/55">Saved answers &amp; Romantic Polaroid snaps from this session</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="history-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/25 text-rose-100 border border-rose-400/30">0</span>
+            <svg id="history-chevron" class="w-5 h-5 text-rose-200/70 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </button>
+
+        <div id="history-panel" class="hidden border-t border-rose-200/10 px-5 sm:px-6 py-4 max-h-[480px] overflow-y-auto space-y-3">
+          <p id="history-empty" class="text-center text-xs text-rose-200/50 py-6">
+            No memories saved yet. Answer prompts together or send a Romantic Polaroid!
+          </p>
+          <div id="history-list" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== TEASE SNAP CAMERA & PHOTO MODAL ==================== -->
+  <div id="tease-modal" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="velvet-glass rounded-3xl p-5 sm:p-6 max-w-md w-full my-auto border border-rose-300/30 relative">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📸</span>
+          <h3 class="font-serif-display text-xl font-semibold text-white">Send a Tease Snap</h3>
+        </div>
+        <button id="btn-close-tease" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-rose-100 text-sm">✕</button>
+      </div>
+
+      <!-- Source Tabs: Live Camera vs Gallery -->
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="btn-start-camera" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-500/25 hover:bg-rose-500/40 text-rose-50 border border-rose-300/35 transition">
+          🎥 Live Camera
+        </button>
+        <label class="py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-rose-100 border border-white/15 transition text-center cursor-pointer">
+          🖼️ Phone Gallery
+          <input id="input-gallery-file" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Preview Stage (Video or Captured Canvas) -->
+      <div class="relative rounded-2xl overflow-hidden bg-black/60 border border-rose-200/20 aspect-[4/3] flex items-center justify-center mb-3">
+        <video id="camera-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+        <canvas id="snap-canvas" class="hidden w-full h-full object-contain"></canvas>
+        <div id="camera-placeholder" class="text-center p-6">
+          <div class="text-3xl mb-2">💋</div>
+          <p class="text-xs text-rose-200/70">Start your camera or pick a photo from your gallery to tease your partner.</p>
+        </div>
+
+        <!-- Live Camera Controls Overlay -->
+        <div id="camera-controls" class="hidden absolute bottom-3 inset-x-0 flex items-center justify-center gap-3">
+          <button id="btn-flip-camera" class="px-3 py-2 rounded-full bg-black/60 text-white text-xs font-semibold border border-white/20">🔄 Flip</button>
+          <button id="btn-capture-photo" class="w-12 h-12 rounded-full bg-rose-500 border-4 border-white shadow-lg transform active:scale-90 transition"></button>
+        </div>
+      </div>
+
+      <!-- Filter Presets (Shown once photo is captured/loaded) -->
+      <div id="snap-editor-controls" class="hidden space-y-3.5">
+        <div>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-rose-200/70 mb-1.5">Romantic Filter</span>
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            <button data-filter="normal" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/35 text-white border border-rose-300/60 whitespace-nowrap">Normal</button>
+            <button data-filter="roseglow" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-rose-200 border border-white/10 whitespace-nowrap">Rose Glow</button>
+            <button data-filter="velvet" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-rose-200 border border-white/10 whitespace-nowrap">Warm Velvet</button>
+            <button data-filter="noir" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-rose-200 border border-white/10 whitespace-nowrap">B&amp;W Noir</button>
+            <button data-filter="blush" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-rose-200 border border-white/10 whitespace-nowrap">Blush Vignette</button>
+          </div>
+        </div>
+
+        <!-- Caption -->
+        <input id="input-snap-caption" type="text" maxlength="80" placeholder="Add a flirty caption... (optional)" class="velvet-input w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm" />
+
+        <!-- Send Mode Selection -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="mode-tease-btn" class="p-2.5 rounded-xl text-left border bg-rose-500/25 border-rose-300/60 transition">
+            <div class="text-xs font-bold text-white">🔥 Blurred Tease</div>
+            <div class="text-[10px] text-rose-200/80">Hold to peek 👀</div>
+          </button>
+          <button id="mode-polaroid-btn" class="p-2.5 rounded-xl text-left border bg-white/5 border-white/10 transition">
+            <div class="text-xs font-bold text-rose-100">💌 Romantic Polaroid</div>
+            <div class="text-[10px] text-rose-200/65">Saved in memories</div>
+          </button>
+        </div>
+
+        <!-- 5-Second Self-Destruct Toggle (Only for Blurred Tease) -->
+        <label id="self-destruct-row" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/35 border border-rose-300/20 cursor-pointer">
+          <span class="text-xs font-medium text-rose-100">🔥 5-Second Self-Destruct after viewing</span>
+          <input id="chk-self-destruct" type="checkbox" checked class="w-4 h-4 accent-rose-500 rounded" />
+        </label>
+
+        <button id="btn-send-snap" class="btn-velvet w-full py-3 rounded-2xl text-sm font-semibold text-white">
+          Send Snap to Partner 💋
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. AMBIENT BOKEH HEARTS BACKGROUND
+    // =========================================================================
+    (function spawnBokeh() {
+      const layer = document.getElementById("bokeh-layer");
+      const symbols = ["♥", "✦", "♥", "✧", "♥"];
+      for (let i = 0; i < 16; i++) {
+        const span = document.createElement("span");
+        span.className = "bokeh-particle text-rose-400/40";
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = `${Math.random() * 100}%`;
+        span.style.fontSize = `${12 + Math.random() * 20}px`;
+        span.style.animationDuration = `${14 + Math.random() * 18}s`;
+        span.style.animationDelay = `${-Math.random() * 20}s`;
+        layer.appendChild(span);
+      }
+    })();
+
+    // =========================================================================
+    // 2. 10,000-QUESTION DETERMINISTIC TRUTH & DARE ENGINE
+    // =========================================================================
+    const LEVEL_META = {
+      1: { name: "Sweet & Romantic", emoji: "💕" },
+      2: { name: "Deep & Soulful", emoji: "🌙" },
+      3: { name: "Flirty & Teasing", emoji: "💋" },
+      4: { name: "Spicy & Bold", emoji: "🔥" }
+    };
+
+    const CURATED = {
+      "1_truth": [
+        "What was the exact moment you realized you were falling in love with me?",
+        "Which small habit of mine do you secretly find the most adorable?",
+        "If we could teleport to any cozy spot on Earth for two hours tonight, where would you take me?",
+        "What is your favorite memory of us laughing until our stomachs hurt?",
+        "Which photo of me in your phone do you look at when you miss me the most?",
+        "What song instantly makes you think of me the second it starts playing?",
+        "What is one sweet thing I do over text or call that brightens your whole day?",
+        "When you picture our next airport reunion, what is the very first thing you want to do?"
+      ],
+      "1_dare": [
+        "Send me a 💌 Romantic Polaroid Tease Snap right now with your cutest smile!",
+        "Write a four-line mini love poem about us right now in the answer box.",
+        "Send me a 15-second voice note telling me three things you adore about me—no laughing allowed!",
+        "Describe our next cozy date night in vivid detail—what we're eating, wearing, and listening to.",
+        "Change my contact name in your phone to something ridiculously sweet for 24 hours and tell me what you picked.",
+        "Give yourself a big hug right now and pretend it's from me for 10 full seconds.",
+        "Pitch a surprise virtual date for us this weekend like a dramatic movie trailer."
+      ],
+      "2_truth": [
+        "In what ways do you feel our long-distance journey has made our bond stronger than most couples?",
+        "When you picture our home five years from now, what does a quiet Sunday morning look like?",
+        "What is something I have taught you about love without even realizing it?",
+        "When you feel overwhelmed or lonely from the distance, what is the best way I can comfort you?",
+        "What moment in our relationship made you feel the most deeply understood?",
+        "What is a promise you want us to make to each other tonight and keep forever?"
+      ],
+      "2_dare": [
+        "Write a short letter to 'Future Us' one year from today and submit it as your answer.",
+        "Share one vulnerability you've been holding back this week so I can hold space for you.",
+        "Tell me three specific things you are deeply grateful for about our relationship right now.",
+        "Close your eyes for 20 seconds, picture us closing the distance for good, and describe the exact scene.",
+        "Write down a personal vow you want to keep for me during our toughest weeks apart."
+      ],
+      "3_truth": [
+        "What outfit of mine makes it hardest for you to keep your hands to yourself?",
+        "What is the most distracting thought you've had about me in the middle of a normal day?",
+        "If I were sitting right next to you on the couch right now, where would your hands be?",
+        "Which part of my body do you miss kissing the most?",
+        "What is a subtle move I make on video call that instantly gives you butterflies?",
+        "If you could steal a kiss from me anywhere right now, where would it be?"
+      ],
+      "3_dare": [
+        "Send me a 🔥 Blurred Tease Snap giving me your most charming, flirty wink!",
+        "Type out something playfully teasing as if you're whispering it right in my ear.",
+        "Give me a dramatic, movie-worthy compliment that will make me blush immediately.",
+        "Describe in three teasing sentences what you're going to do the moment we're alone together next.",
+        "Rate my kissing skills out of 10—and explain why you're craving a rematch.",
+        "Send me a flirty dare that I have to complete before we go to sleep tonight."
+      ],
+      "4_truth": [
+        "What is a steamy fantasy about the two of us that you've been wanting to try when we reunite?",
+        "What is the hottest memory you have of us that still replays in your mind late at night?",
+        "Where is your absolute favorite spot to be kissed slowly when we're alone?",
+        "What tone of voice or words from me turn you on the fastest over a late-night call?",
+        "If we had a whole weekend locked in a luxury hotel room with no phones, how would you start Friday night?",
+        "Do you prefer taking control or letting me take the lead when things get intense between us?"
+      ],
+      "4_dare": [
+        "Send me a 🔥 5-Second Self-Destruct Tease Snap—your choice of how bold you want to be!",
+        "Describe, step by step, the exact way you want to kiss me from the moment I walk through the door.",
+        "Type out a 3-sentence steamy scenario starring the two of us—don't hold back.",
+        "Tell me one spicy instruction you want me to follow on our next video date.",
+        "Confess your wildest late-night thought about me from the past 7 days.",
+        "Write a spicy 2-line invitation for our next private video call tonight."
+      ]
+    };
+
+    const GEN_POOLS = {
+      "1_truth": {
+        openers: [
+          "What is your favorite memory of", "Which little detail do you adore most about",
+          "What makes your heart melt whenever you think of", "If you could bottle one sweet feeling from",
+          "What always brings a smile to your face regarding", "How did you feel the very first time you experienced",
+          "What is the cutest thing you remember about", "Which tender moment stands out most from",
+          "What do you miss the most about", "What would you never want to forget about"
+        ],
+        subjects: [
+          "our late-night calls before falling asleep", "the way we say good morning across the miles",
+          "our very first date together", "watching movies together on video call",
+          "the way I laugh when you tell a joke", "our countdowns to seeing each other again",
+          "the sweetest message I ever sent you", "holding hands when we're finally in the same city",
+          "our cozy weekend catch-up sessions", "the inside jokes only the two of us understand",
+          "my sleepy voice early in the morning", "the first time we said 'I love you'"
+        ],
+        twists: [
+          "and why does it mean so much to you?", "and how would you recreate it next time?",
+          "in three heartfelt words?", "that you haven't told me before?",
+          "when you're missing me on a quiet evening?", "and what song fits that exact memory?",
+          "and what makes it uniquely ours?", "right now?"
+        ]
+      },
+      "1_dare": {
+        openers: [
+          "Right now, send me", "Take 30 seconds and craft", "Without overthinking, share",
+          "Surprise me right now with", "Type out your sweetest version of", "Using your warmest tone, give me",
+          "Close your eyes, think of me, and share", "Treat this like a love letter and write",
+          "Make me blush by sending", "Before the timer runs out, share"
+        ],
+        subjects: [
+          "a 3-sentence love note about why you're glad we met", "a list of five tiny things you love about me",
+          "a mini itinerary for our dream Sunday together", "a romantic nickname for me you've never used before",
+          "a sweet promise for the next time we reunite", "a description of the exact hug you want to give me",
+          "a cute 'goodnight' message I can keep forever", "a Romantic Polaroid snap showing your vibe right now",
+          "a cozy scenario of us cooking dinner together", "a 5-emoji story of our love story so far"
+        ],
+        twists: [
+          "and end it with your favorite emoji for us.", "as if we were sitting under the stars together.",
+          "and don't hold back on the cheesiness!", "like it's the opening line of a romance novel.",
+          "and add one extra detail that will make me smile.", "with total honesty."
+        ]
+      },
+      "2_truth": {
+        openers: [
+          "Looking deeply at our journey, what do you think about", "When you reflect on our future, how do you envision",
+          "What has been the most meaningful lesson you've learned from", "In your most honest moments, what do you hope for regarding",
+          "How has your heart grown through", "What emotional need feels most important to you around",
+          "If we could pause time to talk deeply, what would you say about", "What gives you the deepest sense of peace about"
+        ],
+        subjects: [
+          "closing the distance and building a daily routine together", "how we handle hard days from afar",
+          "the person you are becoming while loving me", "our shared dreams for the next five years",
+          "trusting each other completely despite the miles", "balancing our goals with our life as a couple",
+          "our emotional vulnerability during tough weeks", "the traditions we want in our future home",
+          "how we celebrate each other's wins from far away", "what 'home' truly means to you now"
+        ],
+        twists: [
+          "and how can I show up even better for you?", "that you want me to always remember?",
+          "when life gets busy and stressful?", "and what excites you most about it?",
+          "if we look back on this night ten years from now?", "with complete openness?"
+        ]
+      },
+      "2_dare": {
+        openers: [
+          "Open your heart and write", "Take a slow breath and share", "Be completely vulnerable and tell me",
+          "Pause everything for a moment and express", "Speak from the soul and share", "Write with total sincerity",
+          "Let your guard down and give me", "Honesty challenge: write out"
+        ],
+        subjects: [
+          "one thing you've been afraid to admit lately so I can reassure you", "a heartfelt thank-you for a moment I supported you",
+          "three core values you promise to protect in our relationship", "a vivid picture of our life in the same city",
+          "one way I've healed or comforted a part of you", "a personal dream you want me to cheer you on for this year",
+          "a meaningful vow you'd say to me on a midnight walk", "the deepest reason you choose me every single day"
+        ],
+        twists: [
+          "without editing your first true feelings.", "and ask me one follow-up question about it.",
+          "so we can save it in our memory log tonight.", "as if we were holding hands face to face.",
+          "with zero filters."
+        ]
+      },
+      "3_truth": {
+        openers: [
+          "Be honest—what goes through your head when you think of", "Confess right now: how much do you crave",
+          "Between us, what is the most distracting thing about", "Admit it: what makes your heart race most about",
+          "If I dared you to tell the truth, what would you say about", "What is your secret favorite thing about",
+          "On a scale of 1 to 10, how badly do you miss", "Tell me the flirty truth about"
+        ],
+        subjects: [
+          "the way I look at you on video call when I'm teasing you", "stealing a slow kiss from me in a quiet hallway",
+          "my favorite outfit that drives you a little crazy", "pulling me close by the waist the second we reunite",
+          "getting a surprise flirty text from me in public", "whispering something cheeky in my ear during a movie",
+          "waking up tangled next to me on a lazy morning", "my voice when I'm flirting with you late at night",
+          "having me all to yourself with zero interruptions", "the way I smile when I'm up to something"
+        ],
+        twists: [
+          "and don't try to play it cool!", "if I were standing two inches away right now?",
+          "and what would you do about it tonight?", "be 100% honest!",
+          "and tell me why it gets to you every time.", "right this second?"
+        ]
+      },
+      "3_dare": {
+        openers: [
+          "Flirt with me right now by sending", "Turn up the charm and give me", "Make my heart skip a beat with",
+          "Tease me shamelessly by typing", "Playful challenge: deliver", "Show off your smooth side and write",
+          "Pretend you're whispering in my ear and send", "Win my heart all over again with"
+        ],
+        subjects: [
+          "a dangerously smooth compliment about my eyes or smile", "a teasing preview of how you'll greet me at the airport",
+          "a flirty 3-line text you'd send me from across a crowded room", "a Blurred Tease Snap with your best flirty look",
+          "a playful dare I have to owe you when we meet next", "a dramatic confession of how obsessed you are with me",
+          "a romantic bet where the winner gets a long kiss", "a teasing description of what you'd wear for our next date"
+        ],
+        twists: [
+          "and rate your own smoothness out of 10.", "as if we're on a candlelit rooftop.",
+          "and challenge me to top it!", "with maximum eye-contact energy.",
+          "and add a wink at the end."
+        ]
+      },
+      "4_truth": {
+        openers: [
+          "No holding back—tell me the steamy truth about", "Late-night confession: what turns you on most about",
+          "Be bold and tell me what you secretly crave regarding", "If there were zero inhibitions tonight, what would you want from",
+          "Confess your wildest desire about", "What makes your pulse race the fastest when you imagine",
+          "In complete honesty, what is your favorite fantasy involving", "Whisper the bold truth about"
+        ],
+        subjects: [
+          "our first 10 minutes alone behind a locked door when we reunite", "slow, lingering kisses down your neck and shoulders",
+          "a steamy late-night video call when we're both craving each other", "letting me take complete control for an evening",
+          "taking charge and telling me exactly what you want", "a passionate weekend getaway where we barely leave the bed",
+          "the exact words you want me to whisper when things get intense", "a bold new roleplay scenario you've thought about",
+          "the hottest physical memory of us that still gives you chills", "waking up to me kissing you slowly in the dark"
+        ],
+        twists: [
+          "and don't skip a single detail.", "if we were in the same room right now?",
+          "and tell me how soon you want to make it happen.", "be as bold as you dare.",
+          "just between the two of us tonight."
+        ]
+      },
+      "4_dare": {
+        openers: [
+          "Turn up the heat and write", "Bold challenge: send me", "Don't be shy—describe in vivid detail",
+          "Set the mood right now by typing", "Make me wish you were here by sharing", "No filters allowed—give me",
+          "Late-night dare: craft", "Raise the temperature by sharing"
+        ],
+        subjects: [
+          "the exact sequence of kisses and touches you want to give me next", "a steamy 3-sentence fantasy starring the two of us",
+          "a bold, breathless message you'd whisper if the lights were off", "a 5-second self-destruct Blurred Tease Snap",
+          "three spicy things you want to do to me on our next reunion night", "a daring instruction for our next private video call",
+          "your hottest confession about what you thought of me last night", "a spicy 'coupon' I can redeem next time we're alone"
+        ],
+        twists: [
+          "and make sure it leaves me speechless.", "without holding anything back.",
+          "and tell me what you want me to reply with.", "like we're inches apart right now.",
+          "and add a 🔥 when you're done."
+        ]
+      }
+    };
+
+    function getQuestionById(rawId) {
+      const id = Math.max(1, Math.min(10000, parseInt(rawId, 10) || 1));
+      const level = Math.ceil(id / 2500);
+      const offset = (id - 1) % 2500;
+      const type = offset < 1250 ? "truth" : "dare";
+      const localIdx = offset < 1250 ? offset : offset - 1250;
+      const key = `${level}_${type}`;
+
+      if (localIdx < CURATED[key].length) {
+        return { id, level, type, text: CURATED[key][localIdx] };
+      }
+
+      const pool = GEN_POOLS[key];
+      const genIdx = localIdx - CURATED[key].length;
+      const oLen = pool.openers.length;
+      const sLen = pool.subjects.length;
+      const tLen = pool.twists.length;
+      const mixed = (genIdx * 73 + level * 19 + (type === "dare" ? 37 : 11)) % (oLen * sLen * tLen);
+
+      return {
+        id,
+        level,
+        type,
+        text: `${pool.openers[mixed % oLen]} ${pool.subjects[Math.floor(mixed / oLen) % sLen]} ${pool.twists[Math.floor(mixed / (oLen * sLen)) % tLen]}`
+      };
+    }
+
+    function getRandomQuestionId(level, type, excludeId = null) {
+      const base = (level - 1) * 2500 + 1;
+      let min = base;
+      let max = base + 2499;
+      if (type === "truth") max = base + 1249;
+      else if (type === "dare") min = base + 1250;
+
+      let candidate = min + Math.floor(Math.random() * (max - min + 1));
+      if (candidate === excludeId) candidate = candidate < max ? candidate + 1 : min;
+      return candidate;
+    }
+
+    // =========================================================================
+    // 3. STATE & PEERJS ZERO-SETUP REAL-TIME ENGINE
+    // =========================================================================
+    let peer = null;
+    let conn = null;
+
+    const state = {
+      mode: null, // 'host' | 'guest' | 'solo'
+      roomCode: "",
+      me: { name: "", avatar: "🌹" },
+      partner: null, // { name, avatar }
+      level: 1,
+      filterType: "all", // 'all' | 'truth' | 'dare'
+      currentQuestionId: 1,
+      revealMode: "simultaneous", // 'simultaneous' | 'instant'
+      myAnswer: "",
+      partnerAnswer: "",
+      partnerTyping: false,
+      wasRevealed: false,
+      memories: [], // { kind: 'qa' | 'polaroid', ... }
+      dareTimerInterval: null,
+      dareRemaining: 0,
+      typingTimeout: null
+    };
+
+    // DOM References
+    const el = {
+      lobbyScreen: document.getElementById("lobby-screen"),
+      roomScreen: document.getElementById("room-screen"),
+      btnLeaveRoom: document.getElementById("btn-leave-room"),
+      inputNickname: document.getElementById("input-nickname"),
+      inputRoomCode: document.getElementById("input-room-code"),
+      btnCreateRoom: document.getElementById("btn-create-room"),
+      btnJoinRoom: document.getElementById("btn-join-room"),
+      btnSoloMode: document.getElementById("btn-solo-mode"),
+      lobbyError: document.getElementById("lobby-error"),
+      displayRoomCode: document.getElementById("display-room-code"),
+      btnCopyCode: document.getElementById("btn-copy-code"),
+      btnCopyLink: document.getElementById("btn-copy-link"),
+      connDot: document.getElementById("conn-dot"),
+      connText: document.getElementById("conn-text"),
+      btnReconnect: document.getElementById("btn-reconnect"),
+      mePill: document.getElementById("me-pill"),
+      partnerPill: document.getElementById("partner-pill"),
+      btnOpenTease: document.getElementById("btn-open-tease"),
+      btnHeartbeat: document.getElementById("btn-heartbeat"),
+      heartbeatOverlay: document.getElementById("heartbeat-overlay"),
+      reactionsLayer: document.getElementById("reactions-layer"),
+      snapStage: document.getElementById("snap-stage"),
+      snapStageTitle: document.getElementById("snap-stage-title"),
+      snapStageBody: document.getElementById("snap-stage-body"),
+      btnDismissSnap: document.getElementById("btn-dismiss-snap"),
+      questionCard: document.getElementById("question-card"),
+      qTypeBadge: document.getElementById("q-type-badge"),
+      qLevelBadge: document.getElementById("q-level-badge"),
+      qNumberDisplay: document.getElementById("q-number-display"),
+      qText: document.getElementById("q-text"),
+      dareTimerBox: document.getElementById("dare-timer-box"),
+      dareTimerDisplay: document.getElementById("dare-timer-display"),
+      btnTimerStop: document.getElementById("btn-timer-stop"),
+      btnPrevQ: document.getElementById("btn-prev-q"),
+      btnNextSeq: document.getElementById("btn-next-seq"),
+      inputJumpId: document.getElementById("input-jump-id"),
+      btnJumpId: document.getElementById("btn-jump-id"),
+      btnDrawRandom: document.getElementById("btn-draw-random"),
+      btnToggleReveal: document.getElementById("btn-toggle-reveal"),
+      revealModeIcon: document.getElementById("reveal-mode-icon"),
+      revealModeLabel: document.getElementById("reveal-mode-label"),
+      partnerLiveStatus: document.getElementById("partner-live-status"),
+      inputMyAnswer: document.getElementById("input-my-answer"),
+      btnSubmitAnswer: document.getElementById("btn-submit-answer"),
+      myAnswerStatus: document.getElementById("my-answer-status"),
+      partnerAnswerCard: document.getElementById("partner-answer-card"),
+      partnerAnswerTitle: document.getElementById("partner-answer-title"),
+      partnerAnswerBadge: document.getElementById("partner-answer-badge"),
+      partnerAnswerText: document.getElementById("partner-answer-text"),
+      partnerLockOverlay: document.getElementById("partner-lock-overlay"),
+      btnToggleHistory: document.getElementById("btn-toggle-history"),
+      historyChevron: document.getElementById("history-chevron"),
+      historyPanel: document.getElementById("history-panel"),
+      historyCountBadge: document.getElementById("history-count-badge"),
+      historyEmpty: document.getElementById("history-empty"),
+      historyList: document.getElementById("history-list"),
+      toast: document.getElementById("toast"),
+      toastMessage: document.getElementById("toast-message"),
+      // Tease Snap Modal
+      teaseModal: document.getElementById("tease-modal"),
+      btnCloseTease: document.getElementById("btn-close-tease"),
+      btnStartCamera: document.getElementById("btn-start-camera"),
+      inputGalleryFile: document.getElementById("input-gallery-file"),
+      cameraVideo: document.getElementById("camera-video"),
+      snapCanvas: document.getElementById("snap-canvas"),
+      cameraPlaceholder: document.getElementById("camera-placeholder"),
+      cameraControls: document.getElementById("camera-controls"),
+      btnFlipCamera: document.getElementById("btn-flip-camera"),
+      btnCapturePhoto: document.getElementById("btn-capture-photo"),
+      snapEditorControls: document.getElementById("snap-editor-controls"),
+      inputSnapCaption: document.getElementById("input-snap-caption"),
+      modeTeaseBtn: document.getElementById("mode-tease-btn"),
+      modePolaroidBtn: document.getElementById("mode-polaroid-btn"),
+      selfDestructRow: document.getElementById("self-destruct-row"),
+      chkSelfDestruct: document.getElementById("chk-self-destruct"),
+      btnSendSnap: document.getElementById("btn-send-snap")
+    };
+
+    // Helpers
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toastMessage.textContent = msg;
+      el.toast.classList.remove("opacity-0", "translate-y-[-14px]");
+      el.toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add("opacity-0", "translate-y-[-14px]");
+        el.toast.classList.remove("opacity-100", "translate-y-0");
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function copyText(text, successMsg) {
+      const tmp = document.createElement("input");
+      tmp.value = text;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+      showToast(successMsg);
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function setConnectionUI(status, text, showReconnect = false) {
+      el.connText.textContent = text;
+      el.btnReconnect.classList.toggle("hidden", !showReconnect);
+      if (status === "connected") {
+        el.connDot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+      } else if (status === "waiting") {
+        el.connDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      } else {
+        el.connDot.className = "w-2 h-2 rounded-full bg-rose-500 animate-ping";
+      }
+    }
+
+    function sendPeerMessage(payload) {
+      if (conn && conn.open) {
+        try {
+          conn.send(payload);
+        } catch (err) {
+          console.error("Peer send error:", err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. ROOM CREATION, JOINING & SOLO PREVIEW MODE
+    // =========================================================================
+    function getValidatedNickname() {
+      const nick = el.inputNickname.value.trim();
+      if (!nick) {
+        el.lobbyError.textContent = "Please enter your nickname first 💋";
+        el.lobbyError.classList.remove("hidden");
+        return null;
+      }
+      el.lobbyError.classList.add("hidden");
+      return nick;
+    }
+
+    function createLoveRoom() {
+      const nick = getValidatedNickname();
+      if (!nick) return;
+      state.me.name = nick;
+      state.mode = "host";
+      state.roomCode = generateRoomCode();
+      enterRoomUI();
+      initHostPeer(state.roomCode);
+    }
+
+    function joinPartnerRoom() {
+      const nick = getValidatedNickname();
+      if (!nick) return;
+      const code = el.inputRoomCode.value.trim().toUpperCase();
+      if (code.length !== 6) {
+        el.lobbyError.textContent = "Enter a valid 6-character room code.";
+        el.lobbyError.classList.remove("hidden");
+        return;
+      }
+      state.me.name = nick;
+      state.mode = "guest";
+      state.roomCode = code;
+      enterRoomUI();
+      initGuestPeer(code);
+    }
+
+    function startSoloMode() {
+      const nick = el.inputNickname.value.trim() || "You";
+      el.lobbyError.classList.add("hidden");
+      state.me.name = nick;
+      state.mode = "solo";
+      state.roomCode = "SOLO";
+      state.partner = { name: "Preview Partner", avatar: "💋" };
+      enterRoomUI();
+      setConnectionUI("connected", "Solo / Preview Mode ✨", false);
+      renderAll();
+      showToast("Solo Preview Mode active! Test questions, snaps, and timers.");
+    }
+
+    function initHostPeer(code) {
+      if (peer) peer.destroy();
+      setConnectionUI("waiting", "Creating Love Room...", false);
+      peer = new Peer(`vm-room-${code}`);
+
+      peer.on("open", () => {
+        setConnectionUI("waiting", "Waiting for Partner...", false);
+        showToast(`Room ${code} ready! Copy & send the invite link 💌`);
+      });
+
+      peer.on("connection", (incomingConn) => {
+        if (conn && conn.open) conn.close();
+        conn = incomingConn;
+        setupConnectionListeners(conn);
+      });
+
+      peer.on("error", (err) => {
+        console.error("Host peer error:", err);
+        setConnectionUI("error", "Connection issue", true);
+        showToast("Peer connection issue. Tap Reconnect.");
+      });
+    }
+
+    function initGuestPeer(code) {
+      if (peer) peer.destroy();
+      setConnectionUI("waiting", `Connecting to ${code}...`, false);
+      peer = new Peer();
+
+      peer.on("open", () => {
+        conn = peer.connect(`vm-room-${code}`, { reliable: true });
+        setupConnectionListeners(conn);
+      });
+
+      peer.on("error", (err) => {
+        console.error("Guest peer error:", err);
+        setConnectionUI("error", "Could not reach room", true);
+        showToast("Room not found or partner offline. Tap Reconnect.");
+      });
+    }
+
+    function setupConnectionListeners(connection) {
+      connection.on("open", () => {
+        // Exchange profiles & sync state
+        sendPeerMessage({
+          type: "hello",
+          profile: state.me,
+          syncState: state.mode === "host" ? {
+            level: state.level,
+            filterType: state.filterType,
+            currentQuestionId: state.currentQuestionId,
+            revealMode: state.revealMode,
+            hostAnswer: state.myAnswer
+          } : null
+        });
+      });
+
+      connection.on("data", (msg) => handlePeerMessage(msg));
+
+      connection.on("close", () => {
+        state.partner = null;
+        setConnectionUI("error", "Partner disconnected", true);
+        renderPresence();
+        showToast("Partner disconnected. Waiting to reconnect...");
+      });
+
+      connection.on("error", (err) => {
+        console.error("DataConnection error:", err);
+        setConnectionUI("error", "Reconnecting...", true);
+      });
+    }
+
+    function handlePeerMessage(msg) {
+      if (!msg || !msg.type) return;
+
+      switch (msg.type) {
+        case "hello":
+          state.partner = msg.profile;
+          setConnectionUI("connected", `Connected with ${state.partner.name} 💕`, false);
+          showToast(`${state.partner.avatar} ${state.partner.name} joined your room!`);
+          if (msg.syncState) {
+            state.level = msg.syncState.level;
+            state.filterType = msg.syncState.filterType;
+            state.currentQuestionId = msg.syncState.currentQuestionId;
+            state.revealMode = msg.syncState.revealMode;
+            state.partnerAnswer = msg.syncState.hostAnswer || "";
+          }
+          renderAll(true);
+          break;
+
+        case "question":
+          archiveCurrentQAIfNeeded();
+          state.currentQuestionId = msg.questionId;
+          if (msg.level) state.level = msg.level;
+          if (msg.filterType) state.filterType = msg.filterType;
+          state.myAnswer = "";
+          state.partnerAnswer = "";
+          state.partnerTyping = false;
+          state.wasRevealed = false;
+          el.inputMyAnswer.value = "";
+          stopDareTimer();
+          renderAll(true);
+          break;
+
+        case "answer":
+          state.partnerAnswer = msg.text;
+          state.partnerTyping = false;
+          if (state.myAnswer && state.partnerAnswer) {
+            archiveCurrentQAIfNeeded();
+          }
+          renderAnswers();
+          break;
+
+        case "typing":
+          state.partnerTyping = Boolean(msg.isTyping);
+          renderAnswers();
+          break;
+
+        case "revealMode":
+          state.revealMode = msg.mode;
+          renderAnswers();
+          showToast(msg.mode === "simultaneous" ? "Switched to 🙈 Simultaneous Reveal" : "Switched to ⚡ Instant Mode");
+          break;
+
+        case "burst":
+          spawnEmojiBurst(msg.emoji, msg.senderName);
+          break;
+
+        case "heartbeat":
+          triggerHeartbeatVisual(msg.senderName, true);
+          break;
+
+        case "dareTimer":
+          if (msg.action === "start") startDareTimerLocal(msg.seconds);
+          else stopDareTimer();
+          break;
+
+        case "snap":
+          displayIncomingSnap(msg);
+          break;
+      }
+    }
+
+    function enterRoomUI() {
+      el.displayRoomCode.textContent = state.roomCode;
+      el.lobbyScreen.classList.add("hidden");
+      el.roomScreen.classList.remove("hidden");
+      el.btnLeaveRoom.classList.remove("hidden");
+      renderAll(true);
+    }
+
+    function leaveRoom() {
+      stopDareTimer();
+      stopCameraStream();
+      if (conn) { conn.close(); conn = null; }
+      if (peer) { peer.destroy(); peer = null; }
+      state.partner = null;
+      state.myAnswer = "";
+      state.partnerAnswer = "";
+      state.memories = [];
+      el.inputMyAnswer.value = "";
+      el.snapStage.classList.add("hidden");
+      el.roomScreen.classList.add("hidden");
+      el.btnLeaveRoom.classList.add("hidden");
+      el.lobbyScreen.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 5. RENDERING ROOM, QUESTIONS, ANSWERS & MEMORIES
+    // =========================================================================
+    function renderAll(animateCard = false) {
+      renderPresence();
+      renderFilters();
+      renderQuestion(animateCard);
+      renderAnswers();
+      renderMemories();
+    }
+
+    function renderPresence() {
+      el.mePill.textContent = `${state.me.avatar} ${state.me.name} (You)`;
+      if (state.partner) {
+        el.partnerPill.textContent = `${state.partner.avatar} ${state.partner.name}`;
+        el.partnerPill.className = "px-3 py-1.5 rounded-full bg-rose-500/20 border border-rose-300/35 font-medium text-rose-50";
+      } else {
+        el.partnerPill.textContent = "Waiting for partner...";
+        el.partnerPill.className = "px-3 py-1.5 rounded-full bg-white/5 border border-white/10 font-medium text-rose-200/60";
+      }
+    }
+
+    function renderFilters() {
+      document.querySelectorAll(".level-btn").forEach((btn) => {
+        const lvl = Number(btn.dataset.level);
+        btn.className = lvl === state.level
+          ? "level-btn px-3 py-2 rounded-xl text-xs font-semibold border transition bg-rose-500/35 border-rose-300/65 text-white shadow-md shadow-rose-900/50"
+          : "level-btn px-3 py-2 rounded-xl text-xs font-semibold border transition bg-white/5 border-white/10 text-rose-200/70 hover:bg-white/10 hover:text-white";
+      });
+
+      document.querySelectorAll(".type-btn").forEach((btn) => {
+        btn.className = btn.dataset.type === state.filterType
+          ? "type-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-rose-500/35 text-white"
+          : "type-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-rose-200/65 hover:text-white";
+      });
+    }
+
+    function renderQuestion(animateCard = false) {
+      const q = getQuestionById(state.currentQuestionId);
+      const lvl = LEVEL_META[q.level];
+
+      if (animateCard) {
+        el.questionCard.classList.remove("animate-card-flip");
+        void el.questionCard.offsetWidth;
+        el.questionCard.classList.add("animate-card-flip");
+      }
+
+      el.qTypeBadge.textContent = q.type.toUpperCase();
+      el.qTypeBadge.className = q.type === "dare"
+        ? "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-400/40"
+        : "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/25 text-rose-200 border border-rose-400/35";
+
+      el.qLevelBadge.textContent = `${lvl.emoji} Level ${q.level} • ${lvl.name}`;
+      el.qNumberDisplay.textContent = `#${q.id.toLocaleString()}`;
+      el.qText.textContent = q.text;
+
+      // Show synced Dare Timer on Dare cards
+      el.dareTimerBox.classList.toggle("hidden", q.type !== "dare");
+    }
+
+    function renderAnswers() {
+      const isSim = state.revealMode === "simultaneous";
+      el.revealModeIcon.textContent = isSim ? "🙈" : "⚡";
+      el.revealModeLabel.textContent = isSim ? "Simultaneous Reveal" : "Instant Mode";
+
+      const pName = state.partner ? state.partner.name : "Partner";
+      el.partnerAnswerTitle.textContent = `${pName}'s Answer`;
+      el.myAnswerStatus.textContent = state.myAnswer ? "Submitted ✓" : "Not submitted yet";
+      el.myAnswerStatus.className = state.myAnswer ? "text-[11px] text-emerald-300 font-semibold" : "text-[11px] text-rose-200/60";
+      el.btnSubmitAnswer.textContent = state.myAnswer ? "Update Answer" : "Submit Answer";
+
+      // Live typing / status
+      if (state.partnerTyping) {
+        el.partnerLiveStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span><span class="text-rose-200">${escapeHtml(pName)} is typing...</span>`;
+      } else if (state.partnerAnswer) {
+        el.partnerLiveStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-emerald-200">${escapeHtml(pName)} answered!</span>`;
+      } else {
+        el.partnerLiveStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-300/40"></span><span>Waiting for ${escapeHtml(pName)}...</span>`;
+      }
+
+      const bothAnswered = Boolean(state.myAnswer && state.partnerAnswer);
+      const shouldShow = Boolean(state.partnerAnswer) && (!isSim || bothAnswered);
+
+      if (!state.partnerAnswer) {
+        el.partnerAnswerBadge.textContent = "Waiting";
+        el.partnerAnswerBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-rose-200/60";
+        el.partnerAnswerText.textContent = `${pName} hasn't answered this prompt yet.`;
+        el.partnerAnswerText.className = "text-sm text-rose-200/50 italic text-center";
+        el.partnerLockOverlay.classList.add("hidden");
+      } else if (!shouldShow) {
+        el.partnerAnswerBadge.textContent = "Locked 🙈";
+        el.partnerAnswerBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200";
+        el.partnerAnswerText.textContent = state.partnerAnswer;
+        el.partnerAnswerText.className = "text-sm text-rose-50 text-center blurred-text";
+        el.partnerLockOverlay.classList.remove("hidden");
+      } else {
+        el.partnerAnswerBadge.textContent = "Unlocked ✨";
+        el.partnerAnswerBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200";
+        el.partnerAnswerText.textContent = state.partnerAnswer;
+        el.partnerAnswerText.className = "text-sm text-rose-50 leading-relaxed text-center whitespace-pre-wrap";
+        el.partnerLockOverlay.classList.add("hidden");
+
+        if (isSim && bothAnswered && !state.wasRevealed) {
+          state.wasRevealed = true;
+          spawnEmojiBurst("💖", "Unlocked!");
+        }
+      }
+    }
+
+    function archiveCurrentQAIfNeeded() {
+      if (!state.myAnswer && !state.partnerAnswer) return;
+      const existsIdx = state.memories.findIndex(
+        (m) => m.kind === "qa" && m.questionId === state.currentQuestionId
+      );
+      const entry = {
+        kind: "qa",
+        questionId: state.currentQuestionId,
+        myName: state.me.name,
+        myAnswer: state.myAnswer,
+        partnerName: state.partner ? state.partner.name : "Partner",
+        partnerAnswer: state.partnerAnswer,
+        timestamp: Date.now()
+      };
+      if (existsIdx >= 0) state.memories[existsIdx] = entry;
+      else state.memories.unshift(entry);
+      renderMemories();
+    }
+
+    function renderMemories() {
+      el.historyCountBadge.textContent = state.memories.length;
+      if (!state.memories.length) {
+        el.historyEmpty.classList.remove("hidden");
+        el.historyList.innerHTML = "";
+        return;
+      }
+      el.historyEmpty.classList.add("hidden");
+
+      el.historyList.innerHTML = state.memories.map((item) => {
+        const timeStr = new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (item.kind === "polaroid") {
+          return `
+            <div class="rounded-2xl bg-black/35 border border-rose-200/15 p-3.5 flex flex-col sm:flex-row items-center gap-3.5">
+              <img src="${item.imageData}" alt="Romantic Polaroid" class="w-28 h-24 object-cover rounded-xl border-2 border-rose-100/80 shadow-md" />
+              <div class="flex-1 text-center sm:text-left">
+                <div class="text-[11px] text-rose-200/65 mb-1">💌 Romantic Polaroid from <strong class="text-rose-100">${escapeHtml(item.senderName)}</strong> • ${timeStr}</div>
+                <p class="font-serif-display text-sm text-white italic">"${escapeHtml(item.caption || "Thinking of you 💋")}"</p>
+              </div>
+            </div>
+          `;
+        }
+        const q = getQuestionById(item.questionId);
+        const lvl = LEVEL_META[q.level];
+        return `
+          <div class="rounded-2xl bg-black/35 border border-rose-200/10 p-4 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-rose-200/75 font-semibold">${lvl.emoji} L${q.level} ${q.type.toUpperCase()} • #${q.id.toLocaleString()}</span>
+              <span class="text-rose-200/45">${timeStr}</span>
+            </div>
+            <p class="font-serif-display text-sm sm:text-base text-white">${escapeHtml(q.text)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <div class="rounded-xl bg-white/[0.04] p-2.5 border border-white/5">
+                <div class="text-[11px] font-semibold text-amber-200 mb-0.5">${escapeHtml(item.myName)}</div>
+                <div class="text-xs text-rose-100/90 whitespace-pre-wrap">${escapeHtml(item.myAnswer || "—")}</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.04] p-2.5 border border-white/5">
+                <div class="text-[11px] font-semibold text-rose-300 mb-0.5">${escapeHtml(item.partnerName)}</div>
+                <div class="text-xs text-rose-100/90 whitespace-pre-wrap">${escapeHtml(item.partnerAnswer || "—")}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 6. SYNCED QUESTION, ANSWER, EMOJI BURST, HEARTBEAT & DARE TIMER
+    // =========================================================================
+    function changeQuestion(newId, newLevel = null, newFilter = null) {
+      archiveCurrentQAIfNeeded();
+      state.currentQuestionId = Math.max(1, Math.min(10000, newId));
+      if (newLevel !== null) state.level = newLevel;
+      if (newFilter !== null) state.filterType = newFilter;
+      state.myAnswer = "";
+      state.partnerAnswer = "";
+      state.partnerTyping = false;
+      state.wasRevealed = false;
+      el.inputMyAnswer.value = "";
+      stopDareTimer();
+
+      sendPeerMessage({
+        type: "question",
+        questionId: state.currentQuestionId,
+        level: state.level,
+        filterType: state.filterType
+      });
+
+      renderAll(true);
+    }
+
+    function submitMyAnswer() {
+      const text = el.inputMyAnswer.value.trim();
+      if (!text) return showToast("Type your answer or dare note first 💋");
+      state.myAnswer = text;
+      sendPeerMessage({ type: "answer", text });
+      sendPeerMessage({ type: "typing", isTyping: false });
+
+      if (state.mode === "solo" && !state.partnerAnswer) {
+        // Simulate a flirty partner reply in Solo Preview Mode
+        setTimeout(() => {
+          state.partnerAnswer = "I was literally just thinking the same thing about you 😘💋";
+          archiveCurrentQAIfNeeded();
+          renderAnswers();
+        }, 700);
+      } else if (state.partnerAnswer) {
+        archiveCurrentQAIfNeeded();
+      }
+      renderAnswers();
+      showToast("Answer submitted!");
+    }
+
+    function spawnEmojiBurst(emoji, label) {
+      for (let i = 0; i < 8; i++) {
+        const node = document.createElement("div");
+        node.className = "floating-emoji flex flex-col items-center";
+        node.style.left = `${12 + Math.random() * 76}%`;
+        node.style.animationDelay = `${i * 0.1}s`;
+        node.innerHTML = `
+          <span class="text-3xl sm:text-4xl">${emoji}</span>
+          ${i === 0 && label ? `<span class="text-[10px] font-semibold text-rose-50 bg-black/60 px-2 py-0.5 rounded-full mt-1">${escapeHtml(label)}</span>` : ""}
+        `;
+        el.reactionsLayer.appendChild(node);
+        setTimeout(() => node.remove(), 3200);
+      }
+    }
+
+    function triggerHeartbeatVisual(senderName, isIncoming) {
+      el.heartbeatOverlay.classList.remove("heartbeat-overlay-active");
+      void el.heartbeatOverlay.offsetWidth;
+      el.heartbeatOverlay.classList.add("heartbeat-overlay-active");
+      if (navigator.vibrate) navigator.vibrate([120, 80, 180]);
+      showToast(isIncoming ? `💓 ${senderName} sent you a Heartbeat! Thinking of you...` : "💓 Heartbeat pulse sent to your partner!");
+    }
+
+    function startDareTimerLocal(seconds) {
+      stopDareTimer();
+      state.dareRemaining = seconds;
+      updateTimerDisplay();
+      state.dareTimerInterval = setInterval(() => {
+        state.dareRemaining--;
+        updateTimerDisplay();
+        if (state.dareRemaining <= 0) {
+          stopDareTimer();
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          showToast("⏱️ Dare time's up! 🔥");
+        }
+      }, 1000);
+    }
+
+    function stopDareTimer() {
+      if (state.dareTimerInterval) {
+        clearInterval(state.dareTimerInterval);
+        state.dareTimerInterval = null;
+      }
+      state.dareRemaining = 0;
+      el.dareTimerDisplay.textContent = "00:00";
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.dareRemaining / 60);
+      const s = state.dareRemaining % 60;
+      el.dareTimerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // =========================================================================
+    // 7. CAMERA TEASING & IMAGE SHARING ("TEASE SNAP")
+    // =========================================================================
+    let cameraStream = null;
+    let facingMode = "user";
+    let rawSnapImage = null; // HTMLImageElement or canvas snapshot
+    let activeFilter = "normal";
+    let snapSendMode = "tease"; // 'tease' | 'polaroid'
+
+    async function startCamera() {
+      stopCameraStream();
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: false
+        });
+        el.cameraVideo.srcObject = cameraStream;
+        el.cameraVideo.classList.remove("hidden");
+        el.cameraControls.classList.remove("hidden");
+        el.snapCanvas.classList.add("hidden");
+        el.cameraPlaceholder.classList.add("hidden");
+        el.snapEditorControls.classList.add("hidden");
+      } catch (err) {
+        console.error("Camera error:", err);
+        showToast("Camera unavailable or denied. You can pick a photo from your gallery!");
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      el.cameraVideo.classList.add("hidden");
+      el.cameraControls.classList.add("hidden");
+    }
+
+    function captureFromVideo() {
+      if (!cameraStream) return;
+      const vw = el.cameraVideo.videoWidth || 640;
+      const vh = el.cameraVideo.videoHeight || 480;
+      const tempCanvas = document.createElement("canvas");
+      const scale = Math.min(1, 640 / vw);
+      tempCanvas.width = Math.round(vw * scale);
+      tempCanvas.height = Math.round(vh * scale);
+      const tCtx = tempCanvas.getContext("2d");
+      tCtx.drawImage(el.cameraVideo, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      const img = new Image();
+      img.onload = () => {
+        rawSnapImage = img;
+        stopCameraStream();
+        renderFilteredCanvas();
+        el.snapCanvas.classList.remove("hidden");
+        el.snapEditorControls.classList.remove("hidden");
+      };
+      img.src = tempCanvas.toDataURL("image/jpeg", 0.9);
+    }
+
+    function loadGalleryFile(file) {
+      if (!file) return;
+      stopCameraStream();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          rawSnapImage = img;
+          renderFilteredCanvas();
+          el.cameraPlaceholder.classList.add("hidden");
+          el.snapCanvas.classList.remove("hidden");
+          el.snapEditorControls.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderFilteredCanvas() {
+      if (!rawSnapImage) return;
+      const maxW = 640;
+      const scale = Math.min(1, maxW / rawSnapImage.width);
+      const w = Math.round(rawSnapImage.width * scale);
+      const h = Math.round(rawSnapImage.height * scale);
+
+      el.snapCanvas.width = w;
+      el.snapCanvas.height = h;
+      const ctx = el.snapCanvas.getContext("2d");
+
+      ctx.filter = "none";
+      if (activeFilter === "roseglow") ctx.filter = "contrast(1.06) saturate(1.25) brightness(1.05)";
+      else if (activeFilter === "velvet") ctx.filter = "sepia(0.28) contrast(1.12) saturate(1.2) brightness(0.95)";
+      else if (activeFilter === "noir") ctx.filter = "grayscale(1) contrast(1.25) brightness(0.95)";
+      else if (activeFilter === "blush") ctx.filter = "saturate(1.18) brightness(1.04)";
+
+      ctx.drawImage(rawSnapImage, 0, 0, w, h);
+      ctx.filter = "none";
+
+      // Overlay romantic tint/vignette
+      if (activeFilter === "roseglow") {
+        ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+        ctx.fillRect(0, 0, w, h);
+      } else if (activeFilter === "blush") {
+        const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.22, w / 2, h / 2, w * 0.72);
+        grad.addColorStop(0, "rgba(255, 182, 193, 0)");
+        grad.addColorStop(1, "rgba(190, 18, 60, 0.45)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function sendTeaseSnap() {
+      if (!rawSnapImage) return showToast("Capture or choose a photo first!");
+      const imageData = el.snapCanvas.toDataURL("image/jpeg", 0.72);
+      const caption = el.inputSnapCaption.value.trim();
+      const selfDestruct = snapSendMode === "tease" && el.chkSelfDestruct.checked;
+
+      const payload = {
+        type: "snap",
+        senderName: state.me.name,
+        senderAvatar: state.me.avatar,
+        mode: snapSendMode,
+        selfDestruct,
+        caption,
+        imageData,
+        timestamp: Date.now()
+      };
+
+      sendPeerMessage(payload);
+
+      if (snapSendMode === "polaroid") {
+        state.memories.unshift({
+          kind: "polaroid",
+          senderName: state.me.name,
+          caption,
+          imageData,
+          timestamp: payload.timestamp
+        });
+        renderMemories();
+      }
+
+      // In Solo Mode, preview the received snap immediately on screen!
+      if (state.mode === "solo") {
+        displayIncomingSnap(payload);
+      }
+
+      closeTeaseModal();
+      showToast(snapSendMode === "tease" ? "🔥 Blurred Tease Snap sent!" : "💌 Romantic Polaroid sent!");
+    }
+
+    function displayIncomingSnap(snap) {
+      el.snapStage.classList.remove("hidden");
+      el.snapStageBody.innerHTML = "";
+
+      if (snap.mode === "polaroid") {
+        el.snapStageTitle.textContent = `💌 Romantic Polaroid from ${snap.senderName}`;
+        // Save to memories
+        state.memories.unshift({
+          kind: "polaroid",
+          senderName: snap.senderName,
+          caption: snap.caption,
+          imageData: snap.imageData,
+          timestamp: snap.timestamp
+        });
+        renderMemories();
+
+        el.snapStageBody.innerHTML = `
+          <div class="bg-rose-50/95 p-3 pb-4 rounded-2xl shadow-2xl max-w-xs w-full text-center">
+            <img src="${snap.imageData}" alt="Romantic Polaroid" class="w-full rounded-xl object-cover max-h-72" />
+            <p class="font-serif-display text-sm text-rose-950 font-semibold mt-3 italic">"${escapeHtml(snap.caption || "Thinking of you 💋")}"</p>
+            <div class="mt-2 flex items-center justify-center gap-2">
+              <button id="btn-heart-polaroid" class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">❤️ Love This</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-heart-polaroid").addEventListener("click", () => {
+          spawnEmojiBurst("❤️", state.me.name);
+          sendPeerMessage({ type: "burst", emoji: "❤️", senderName: state.me.name });
+        });
+      } else {
+        // Blurred Tease Snap (Press & Hold to Peek + Optional 5s Self-Destruct)
+        el.snapStageTitle.textContent = `🔥 Tease Snap from ${snap.senderName}`;
+        const wrap = document.createElement("div");
+        wrap.className = "relative rounded-2xl overflow-hidden max-w-xs w-full border border-rose-400/40 select-none cursor-pointer touch-none";
+        wrap.innerHTML = `
+          <img id="tease-img-el" src="${snap.imageData}" alt="Tease Snap" class="w-full max-h-80 object-cover snap-blurred pointer-events-none" />
+          <div id="tease-cover" class="absolute inset-0 bg-black/45 flex flex-col items-center justify-center text-center p-4">
+            <div class="text-3xl mb-1.5">🔥</div>
+            <p class="text-xs sm:text-sm font-bold text-white">${escapeHtml(snap.senderName)} sent a Tease Snap</p>
+            <p class="text-xs text-rose-200 mt-1">Press &amp; Hold to Peek 👀</p>
+            ${snap.selfDestruct ? `<span class="mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600/80 text-white">🔥 5-Sec Self-Destruct</span>` : ""}
+          </div>
+          ${snap.caption ? `<div class="absolute bottom-2 inset-x-2 text-center bg-black/65 backdrop-blur-sm rounded-xl py-1.5 px-3 text-xs text-rose-100">${escapeHtml(snap.caption)}</div>` : ""}
+          <div id="destruct-badge" class="hidden absolute top-2 right-2 px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-bold font-mono">5s 🔥</div>
+        `;
+        el.snapStageBody.appendChild(wrap);
+
+        const imgEl = wrap.querySelector("#tease-img-el");
+        const coverEl = wrap.querySelector("#tease-cover");
+        const destructBadge = wrap.querySelector("#destruct-badge");
+        let destructStarted = false;
+        let destructSeconds = 5;
+        let destructInterval = null;
+
+        const startPeek = (e) => {
+          e.preventDefault();
+          imgEl.classList.remove("snap-blurred");
+          imgEl.classList.add("snap-unblurred");
+          coverEl.classList.add("opacity-0");
+
+          if (snap.selfDestruct && !destructStarted) {
+            destructStarted = true;
+            destructBadge.classList.remove("hidden");
+            destructInterval = setInterval(() => {
+              destructSeconds--;
+              destructBadge.textContent = `${destructSeconds}s 🔥`;
+              if (destructSeconds <= 0) {
+                clearInterval(destructInterval);
+                el.snapStageBody.innerHTML = `<p class="text-xs text-rose-200/75 py-6">🔥 This Tease Snap self-destructed!</p>`;
+              }
+            }, 1000);
+          }
+        };
+
+        const endPeek = () => {
+          imgEl.classList.add("snap-blurred");
+          imgEl.classList.remove("snap-unblurred");
+          coverEl.classList.remove("opacity-0");
+        };
+
+        wrap.addEventListener("mousedown", startPeek);
+        wrap.addEventListener("mouseup", endPeek);
+        wrap.addEventListener("mouseleave", endPeek);
+        wrap.addEventListener("touchstart", startPeek, { passive: false });
+        wrap.addEventListener("touchend", endPeek);
+        wrap.addEventListener("touchcancel", endPeek);
+      }
+      showToast(`📸 ${snap.senderName} sent you a ${snap.mode === "tease" ? "Tease Snap 🔥" : "Romantic Polaroid 💌"}!`);
+    }
+
+    function openTeaseModal() {
+      rawSnapImage = null;
+      el.inputSnapCaption.value = "";
+      el.snapCanvas.classList.add("hidden");
+      el.snapEditorControls.classList.add("hidden");
+      el.cameraPlaceholder.classList.remove("hidden");
+      el.teaseModal.classList.remove("hidden");
+    }
+
+    function closeTeaseModal() {
+      stopCameraStream();
+      el.teaseModal.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & URL AUTO-JOIN (?room=CODE)
+    // =========================================================================
+    // Avatar Picker
+    document.querySelectorAll(".avatar-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.me.avatar = btn.dataset.avatar;
+        document.querySelectorAll(".avatar-opt").forEach((b) => {
+          b.className = b === btn
+            ? "avatar-opt py-2.5 rounded-xl text-xl bg-rose-500/35 border border-rose-300/75 transition transform scale-105"
+            : "avatar-opt py-2.5 rounded-xl text-xl bg-white/5 border border-white/10 transition transform hover:scale-105";
+        });
+      });
+    });
+
+    // Lobby Buttons
+    el.btnCreateRoom.addEventListener("click", createLoveRoom);
+    el.btnJoinRoom.addEventListener("click", joinPartnerRoom);
+    el.btnSoloMode.addEventListener("click", startSoloMode);
+    el.btnLeaveRoom.addEventListener("click", leaveRoom);
+    el.inputRoomCode.addEventListener("keydown", (e) => { if (e.key === "Enter") joinPartnerRoom(); });
+
+    // Reconnect
+    el.btnReconnect.addEventListener("click", () => {
+      if (state.mode === "host") initHostPeer(state.roomCode);
+      else if (state.mode === "guest") initGuestPeer(state.roomCode);
+    });
+
+    // Copy Code & Invite Link
+    el.btnCopyCode.addEventListener("click", () => copyText(state.roomCode, `Room code ${state.roomCode} copied! 📋`));
+    el.btnCopyLink.addEventListener("click", () => {
+      const base = window.location.href.split("?")[0];
+      copyText(`${base}?room=${state.roomCode}`, "Invite link copied! Send it to your partner 💌");
+    });
+
+    // Emoji Burst Bar
+    document.querySelectorAll(".burst-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const emoji = btn.dataset.burst;
+        spawnEmojiBurst(emoji, state.me.name);
+        sendPeerMessage({ type: "burst", emoji, senderName: state.me.name });
+      });
+    });
+
+    // Heartbeat Nudge
+    el.btnHeartbeat.addEventListener("click", () => {
+      triggerHeartbeatVisual(state.me.name, false);
+      sendPeerMessage({ type: "heartbeat", senderName: state.me.name });
+    });
+
+    // Level & Type Filters
+    document.querySelectorAll(".level-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = Number(btn.dataset.level);
+        changeQuestion(getRandomQuestionId(lvl, state.filterType, state.currentQuestionId), lvl, null);
+      });
+    });
+
+    document.querySelectorAll(".type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.type;
+        changeQuestion(getRandomQuestionId(state.level, t, state.currentQuestionId), null, t);
+      });
+    });
+
+    // Question Navigation
+    el.btnDrawRandom.addEventListener("click", () => {
+      changeQuestion(getRandomQuestionId(state.level, state.filterType, state.currentQuestionId));
+    });
+    el.btnPrevQ.addEventListener("click", () => changeQuestion(state.currentQuestionId > 1 ? state.currentQuestionId - 1 : 10000));
+    el.btnNextSeq.addEventListener("click", () => changeQuestion(state.currentQuestionId < 10000 ? state.currentQuestionId + 1 : 1));
+    el.btnJumpId.addEventListener("click", () => {
+      const val = parseInt(el.inputJumpId.value, 10);
+      if (isNaN(val) || val < 1 || val > 10000) return showToast("Enter a number from 1 to 10,000.");
+      const q = getQuestionById(val);
+      changeQuestion(q.id, q.level, null);
+      el.inputJumpId.value = "";
+    });
+
+    // Synced Dare Timer
+    document.querySelectorAll(".timer-start-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.sec);
+        startDareTimerLocal(sec);
+        sendPeerMessage({ type: "dareTimer", action: "start", seconds: sec });
+      });
+    });
+    el.btnTimerStop.addEventListener("click", () => {
+      stopDareTimer();
+      sendPeerMessage({ type: "dareTimer", action: "stop" });
+    });
+
+    // Reveal Mode Toggle
+    el.btnToggleReveal.addEventListener("click", () => {
+      state.revealMode = state.revealMode === "simultaneous" ? "instant" : "simultaneous";
+      sendPeerMessage({ type: "revealMode", mode: state.revealMode });
+      renderAnswers();
+      showToast(state.revealMode === "simultaneous" ? "🙈 Simultaneous Reveal active" : "⚡ Instant Mode active");
+    });
+
+    // Quick Emoji Insert for Answer Box
+    document.querySelectorAll(".quick-emoji").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el.inputMyAnswer.value += btn.dataset.insert;
+        el.inputMyAnswer.focus();
+      });
+    });
+
+    // Answer Submit & Typing Indicator
+    el.btnSubmitAnswer.addEventListener("click", submitMyAnswer);
+    el.inputMyAnswer.addEventListener("input", () => {
+      sendPeerMessage({ type: "typing", isTyping: true });
+      clearTimeout(state.typingTimeout);
+      state.typingTimeout = setTimeout(() => sendPeerMessage({ type: "typing", isTyping: false }), 2000);
+    });
+
+    // Collapsible Memory Log
+    el.btnToggleHistory.addEventListener("click", () => {
+      const isHidden = el.historyPanel.classList.toggle("hidden");
+      el.historyChevron.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+    });
+
+    // Tease Snap Modal Listeners
+    el.btnOpenTease.addEventListener("click", openTeaseModal);
+    el.btnCloseTease.addEventListener("click", closeTeaseModal);
+    el.btnDismissSnap.addEventListener("click", () => el.snapStage.classList.add("hidden"));
+    el.btnStartCamera.addEventListener("click", startCamera);
+    el.btnFlipCamera.addEventListener("click", () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      startCamera();
+    });
+    el.btnCapturePhoto.addEventListener("click", captureFromVideo);
+    el.inputGalleryFile.addEventListener("change", (e) => loadGalleryFile(e.target.files[0]));
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.className = b === btn
+            ? "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/35 text-white border border-rose-300/60 whitespace-nowrap"
+            : "filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-rose-200 border border-white/10 whitespace-nowrap";
+        });
+        renderFilteredCanvas();
+      });
+    });
+
+    el.modeTeaseBtn.addEventListener("click", () => {
+      snapSendMode = "tease";
+      el.modeTeaseBtn.className = "p-2.5 rounded-xl text-left border bg-rose-500/25 border-rose-300/60 transition";
+      el.modePolaroidBtn.className = "p-2.5 rounded-xl text-left border bg-white/5 border-white/10 transition";
+      el.selfDestructRow.classList.remove("hidden");
+    });
+
+    el.modePolaroidBtn.addEventListener("click", () => {
+      snapSendMode = "polaroid";
+      el.modePolaroidBtn.className = "p-2.5 rounded-xl text-left border bg-rose-500/25 border-rose-300/60 transition";
+      el.modeTeaseBtn.className = "p-2.5 rounded-xl text-left border bg-white/5 border-white/10 transition";
+      el.selfDestructRow.classList.add("hidden");
+    });
+
+    el.btnSendSnap.addEventListener("click", sendTeaseSnap);
+
+    // Auto-fill Room Code from ?room=CODE invite link
+    window.addEventListener("load", () => {
+      const params = new URLSearchParams(window.location.search);
+      const invitedRoom = params.get("room");
+      if (invitedRoom) {
+        el.inputRoomCode.value = invitedRoom.toUpperCase().slice(0, 6);
+        showToast(`Invite code ${el.inputRoomCode.value} loaded! Enter your nickname to join 💕`);
+      }
+    });
+  </script>
+</body>
+</html>
